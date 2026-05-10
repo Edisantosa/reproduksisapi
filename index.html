@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asisten Diagnostik Reproduksi Sapi (Lanjutan)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .step-indicator {
+            transition: all 0.3s ease-in-out;
+        }
+        .step-active {
+            background-color: #10B981; /* green-500 */
+            color: white;
+            font-weight: bold;
+        }
+        .step-inactive {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #D1D5DB; /* gray-300 */
+        }
+        .radio-label {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .radio-label:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        input[type="radio"]:checked + .radio-label {
+            background: #10B981;
+            border-color: #059669;
+            color: white;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        /* --- MODIFIED STYLE --- */
+        .select-input {
+            background-color: white;
+            color: black;
+            border-color: #9CA3AF; /* gray-400 */
+        }
+        .select-input:focus {
+            outline: 2px solid #10B981;
+            outline-offset: 2px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #step-4, #step-4 * {
+                visibility: visible;
+            }
+            #step-4 {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20px;
+            }
+            #step-4 .print-hide {
+                display: none;
+            }
+            .glass-card {
+                background: white !important;
+                border: none !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+            }
+            h1, h2, h3, h4, p, li, div {
+                color: black !important;
+            }
+            #diagnosis-title {
+                color: #1E3A8A !important;
+            }
+            h4 {
+                color: #047857 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-red-800 to-green-700 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="w-full max-w-4xl">
+        <div class="glass-card rounded-2xl shadow-2xl p-6 md:p-10">
+
+            <!-- Header -->
+            <div class="text-center mb-6 print-hide">
+                <h1 class="text-3xl font-bold text-green-300">Asisten Diagnostik Reproduksi Sapi (Lanjutan)</h1>
+                <p class="text-gray-300 mt-1">Panduan interaktif untuk diagnosis di lapangan</p>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="flex justify-center space-x-2 md:space-x-4 mb-8 print-hide">
+                <div id="step-indicator-1" class="step-indicator step-active w-1/4 text-center py-2 rounded-lg text-xs md:text-sm">1. Anamnesa</div>
+                <div id="step-indicator-2" class="step-indicator step-inactive w-1/4 text-center py-2 rounded-lg text-xs md:text-sm">2. Gejala Klinis</div>
+                <div id="step-indicator-3" class="step-indicator step-inactive w-1/4 text-center py-2 rounded-lg text-xs md:text-sm">3. Palpasi</div>
+                <div id="step-indicator-4" class="step-indicator step-inactive w-1/4 text-center py-2 rounded-lg text-xs md:text-sm">4. Hasil</div>
+            </div>
+
+            <!-- Step 1: Anamnesa -->
+            <div id="step-1">
+                <h2 class="text-2xl font-semibold mb-4 text-green-200">Langkah 1: Anamnesa (Riwayat Kasus)</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block mb-2 font-semibold text-gray-300">Apakah sapi pernah birahi?</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="radio" id="birahi_ya" name="anamnesa_birahi" value="ya"><label for="birahi_ya" class="radio-label text-center">Ya, pernah</label>
+                            <input type="radio" id="birahi_tidak" name="anamnesa_birahi" value="tidak"><label for="birahi_tidak" class="radio-label text-center">Tidak sama sekali</label>
+                        </div>
+                    </div>
+                    <div id="kawin-section">
+                        <label class="block mb-2 font-semibold text-gray-300">Jumlah dikawinkan (IB/Alami)?</label>
+                        <div class="grid grid-cols-3 gap-4">
+                             <input type="radio" id="kawin_0" name="anamnesa_kawin" value="0"><label for="kawin_0" class="radio-label text-center">0</label>
+                             <input type="radio" id="kawin_1_2" name="anamnesa_kawin" value="1-2"><label for="kawin_1_2" class="radio-label text-center">1-2x</label>
+                             <input type="radio" id="kawin_3_lebih" name="anamnesa_kawin" value=">=3"><label for="kawin_3_lebih" class="radio-label text-center">≥3x</label>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="anamnesa_bcs" class="block mb-2 font-semibold text-gray-300">Skor Kondisi Tubuh (BCS)</label>
+                        <select id="anamnesa_bcs" class="w-full select-input">
+                            <option value="">-- Pilih BCS --</option>
+                            <option value="kurus">Kurus (BCS < 2.5)</option>
+                            <option value="ideal">Ideal (BCS 2.75 - 3.5)</option>
+                            <option value="gemuk">Gemuk (BCS > 3.75)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="anamnesa_paritas" class="block mb-2 font-semibold text-gray-300">Paritas (Jumlah Beranak)</label>
+                        <select id="anamnesa_paritas" class="w-full select-input">
+                            <option value="">-- Pilih Paritas --</option>
+                            <option value="dara">Dara (Heifer)</option>
+                            <option value="1">1 kali</option>
+                            <option value="2-4">2-4 kali</option>
+                            <option value=">4">> 4 kali</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="anamnesa_riwayat_lahir" class="block mb-2 font-semibold text-gray-300">Riwayat Kelahiran Terakhir</label>
+                        <select id="anamnesa_riwayat_lahir" class="w-full select-input">
+                            <option value="">-- Pilih Riwayat --</option>
+                            <option value="belum">Belum Pernah</option>
+                            <option value="normal">Normal</option>
+                            <option value="distokia">Sulit Lahir (Distokia)</option>
+                            <option value="retensi">Retensi Plasenta</option>
+                            <option value="prolapsus">Prolapsus Uteri</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-8 text-right">
+                    <button onclick="nextStep(2)" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Lanjut</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Gejala Klinis -->
+            <div id="step-2" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4 text-green-200">Langkah 2: Pengamatan Gejala Klinis</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block mb-2 font-semibold text-gray-300">Pola Siklus Birahi</label>
+                         <div class="grid grid-cols-2 gap-4">
+                             <input type="radio" id="siklus_tidak" name="gejala_siklus" value="tidak_ada"><label for="siklus_tidak" class="radio-label text-center">Tidak Ada</label>
+                             <input type="radio" id="siklus_normal" name="gejala_siklus" value="normal"><label for="siklus_normal" class="radio-label text-center">Normal (18-24 hr)</label>
+                             <input type="radio" id="siklus_tidak_teratur" name="gejala_siklus" value="tidak_teratur"><label for="siklus_tidak_teratur" class="radio-label text-center">Tidak Teratur</label>
+                             <input type="radio" id="siklus_terus" name="gejala_siklus" value="terus_menerus"><label for="siklus_terus" class="radio-label text-center">Terus Menerus</label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold text-gray-300">Leleran Abnormal Vulva</label>
+                        <select id="gejala_leleran" class="w-full select-input">
+                            <option value="">-- Pilih Jenis Leleran --</option>
+                            <option value="tidak_ada">Tidak Ada</option>
+                            <option value="bening_banyak">Bening & Banyak (Estrus)</option>
+                            <option value="mukopurulen">Keruh / Kekuningan (Endometritis)</option>
+                            <option value="purulen_kental">Seperti Nanah Kental (Pyometra)</option>
+                            <option value="kemerahan_busuk">Kemerahan & Berbau Busuk (Metritis)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold text-gray-300">Kondisi Vulva</label>
+                        <select id="gejala_vulva" class="w-full select-input">
+                            <option value="">-- Pilih Kondisi Vulva --</option>
+                            <option value="tenang">Tenang (Pucat, Kering)</option>
+                            <option value="edema">Edema, Merah, Basah (Estrus)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-semibold text-gray-300">Gejala Sistemik</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="radio" id="sistemik_tidak" name="gejala_sistemik" value="tidak"><label for="sistemik_tidak" class="radio-label text-center">Tidak Ada</label>
+                            <input type="radio" id="sistemik_ya" name="gejala_sistemik" value="ya"><label for="sistemik_ya" class="radio-label text-center">Ada (Demam/Depresi)</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-between">
+                    <button onclick="prevStep(1)" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Kembali</button>
+                    <button onclick="nextStep(3)" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Lanjut</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Palpasi Rectal -->
+            <div id="step-3" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4 text-green-200">Langkah 3: Temuan Palpasi Rektal & USG</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="palpasi_uterus" class="block mb-2 font-semibold text-gray-300">Kondisi Uterus</label>
+                        <select id="palpasi_uterus" class="w-full select-input">
+                            <option value="">-- Pilih Kondisi Uterus --</option>
+                            <option value="simetris_flaccid">Simetris, Flaccid (Anestrus)</option>
+                            <option value="simetris_tonus">Simetris, Tonus Baik (Estrus)</option>
+                            <option value="asimetris_ringan">Asimetris Ringan, Flaccid (Awal Bunting?)</option>
+                            <option value="asimetris_cairan">Asimetris, Berisi Cairan Banyak</option>
+                            <option value="dinding_tebal">Dinding Tebal, Sulit dipalpasi</option>
+                            <option value="tanda_bunting">Ada Tanda Pasti Bunting (Fetus, Placentome)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="palpasi_ovarium" class="block mb-2 font-semibold text-gray-300">Struktur Dominan Ovarium</label>
+                        <select id="palpasi_ovarium" class="w-full select-input">
+                            <option value="">-- Pilih Struktur Ovarium --</option>
+                            <option value="licin">Kecil, Licin, Tidak Aktif</option>
+                            <option value="folikel_dominan">Folikel Dominan (>1.5cm)</option>
+                            <option value="cl_normal">Corpus Luteum Matang (>2cm)</option>
+                            <option value="kista_folikuler">Kista Folikuler (dinding tipis, >2.5cm)</option>
+                            <option value="kista_luteal">Kista Luteal (dinding tebal, >2.5cm)</option>
+                        </select>
+                    </div>
+                </div>
+                 <div class="mt-8 flex justify-between">
+                    <button onclick="prevStep(2)" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Kembali</button>
+                    <button onclick="getDiagnosis()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Dapatkan Diagnosa</button>
+                </div>
+            </div>
+            
+            <!-- Step 4: Diagnosis Result -->
+            <div id="step-4" class="hidden">
+                 <h2 class="text-2xl font-semibold mb-4 text-green-200">Hasil Diagnosa & Rekomendasi</h2>
+                 <div class="bg-gray-800 p-6 rounded-lg border border-gray-600">
+                    <h3 id="diagnosis-title" class="text-2xl font-bold text-yellow-300 mb-2"></h3>
+                    <p id="diagnosis-description" class="text-gray-300 mb-4"></p>
+                    <div class="border-t border-gray-600 my-4"></div>
+                    <h4 class="text-lg font-semibold text-green-300 mb-2">Saran untuk Peternak:</h4>
+                    <ul id="diagnosis-recommendation" class="list-disc list-inside text-gray-300 space-y-2">
+                    </ul>
+                 </div>
+                 <div class="mt-8 text-center space-x-4 print-hide">
+                    <button onclick="resetApp()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Diagnosa Kasus Lain</button>
+                    <button onclick="printDiagnosis()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition-colors">Cetak Hasil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-6 print-hide">
+            <p class="text-xs text-gray-400">disusun oleh drh. Edi Santosa</p>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const selections = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const birahiRadios = document.querySelectorAll('input[name="anamnesa_birahi"]');
+            const kawinSection = document.getElementById('kawin-section');
+            
+            function toggleKawinSection() {
+                const birahiSelected = document.querySelector('input[name="anamnesa_birahi"]:checked');
+                if (birahiSelected && birahiSelected.value === 'ya') {
+                    kawinSection.style.opacity = '1';
+                    kawinSection.querySelectorAll('input').forEach(input => input.disabled = false);
+                } else {
+                    kawinSection.style.opacity = '0.5';
+                    kawinSection.querySelectorAll('input').forEach(input => input.disabled = true);
+                    document.querySelectorAll('input[name="anamnesa_kawin"]').forEach(radio => radio.checked = false);
+                }
+            }
+            birahiRadios.forEach(radio => radio.addEventListener('change', toggleKawinSection));
+            toggleKawinSection();
+        });
+
+        function updateStepIndicator(step) {
+            for (let i = 1; i <= 4; i++) {
+                const indicator = document.getElementById(`step-indicator-${i}`);
+                indicator.classList.toggle('step-active', i === step);
+                indicator.classList.toggle('step-inactive', i !== step);
+            }
+        }
+
+        function collectData(step) {
+            let isValid = true;
+            let fields;
+            if (step === 1) {
+                fields = ['anamnesa_birahi', 'anamnesa_bcs', 'anamnesa_paritas', 'anamnesa_riwayat_lahir'];
+                fields.forEach(id => {
+                    const el = document.querySelector(`[name="${id}"]`) || document.getElementById(id);
+                    const val = el.type === 'radio' ? document.querySelector(`[name="${id}"]:checked`)?.value : el.value;
+                    if (!val) isValid = false;
+                    selections[id] = val;
+                });
+                const birahi = selections['anamnesa_birahi'];
+                const kawin = document.querySelector('[name="anamnesa_kawin"]:checked');
+                if (birahi === 'ya' && !kawin) isValid = false;
+                selections.anamnesa_kawin = birahi === 'tidak' ? '0' : kawin?.value;
+                if (!selections.anamnesa_kawin && birahi === 'ya') isValid = false;
+            } else if (step === 2) {
+                fields = ['gejala_siklus', 'gejala_leleran', 'gejala_vulva', 'gejala_sistemik'];
+                 fields.forEach(id => {
+                    const el = document.querySelector(`[name="${id}"]`) || document.getElementById(id);
+                    const val = el.type === 'radio' ? document.querySelector(`[name="${id}"]:checked`)?.value : el.value;
+                    if (!val) isValid = false;
+                    selections[id] = val;
+                });
+            } else if (step === 3) {
+                 fields = ['palpasi_uterus', 'palpasi_ovarium'];
+                 fields.forEach(id => {
+                    const val = document.getElementById(id).value;
+                    if (!val) isValid = false;
+                    selections[id] = val;
+                 });
+            }
+            if (!isValid) alert('Mohon lengkapi semua data pada langkah ini.');
+            return isValid;
+        }
+
+        function nextStep(step) {
+            if (!collectData(currentStep)) return;
+            document.getElementById(`step-${currentStep}`).classList.add('hidden');
+            document.getElementById(`step-${step}`).classList.remove('hidden');
+            currentStep = step;
+            updateStepIndicator(currentStep);
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step-${currentStep}`).classList.add('hidden');
+            document.getElementById(`step-${step}`).classList.remove('hidden');
+            currentStep = step;
+            updateStepIndicator(currentStep);
+        }
+        
+        function getDiagnosis() {
+            if (!collectData(currentStep)) return;
+            
+            let result = {
+                title: "Data Kurang Spesifik",
+                description: "Kombinasi data yang dimasukkan tidak mengarah pada satu diagnosa yang jelas. Harap periksa kembali semua input atau pertimbangkan pemeriksaan lanjutan.",
+                recommendations: [
+                    "Lakukan pemeriksaan ulang dalam 7-10 hari untuk melihat perubahan pada ovarium.",
+                    "Pertimbangkan pemeriksaan dengan USG untuk visualisasi yang lebih akurat.",
+                    "Review kembali manajemen pakan dan lingkungan secara keseluruhan."
+                ]
+            };
+
+            const s = selections;
+
+            // --- ADVANCED LOGIC ENGINE ---
+            if (s.palpasi_uterus === 'tanda_bunting' && s.palpasi_ovarium === 'cl_normal') {
+                result = { title: "Diagnosa: Kebuntingan", description: "Tanda pasti kebuntingan terdeteksi (fetus/placentome) dengan adanya CL sebagai pendukung kebuntingan.", recommendations: ["Manajemen sapi bunting: nutrisi, hindari stres, jangan beri obat berbahaya."] };
+            } 
+            else if (s.gejala_sistemik === 'ya' && s.gejala_leleran === 'kemerahan_busuk') {
+                 result = { title: "Dugaan Kuat: Metritis Akut", description: "Adanya gejala sistemik (demam) dengan leleran kemerahan berbau busuk pasca melahirkan adalah tanda klasik metritis. Ini adalah kondisi darurat.", recommendations: ["Terapi antibiotik sistemik (misal: Oxytetracycline, Penicillin) dosis tinggi.", "Pemberian anti-inflamasi dan supportif (cairan, vitamin).", "Flushing uterus jika kondisi memungkinkan."] };
+            }
+            else if ((s.anamnesa_riwayat_lahir === 'distokia' || s.anamnesa_riwayat_lahir === 'retensi') && s.gejala_leleran.includes('purulen') && s.palpasi_uterus === 'asimetris_cairan' && s.palpasi_ovarium === 'cl_normal') {
+                result = { title: "Dugaan Kuat: Pyometra", description: "Riwayat kelahiran bermasalah, leleran nanah, uterus membesar berisi cairan, dan adanya CL persisten adalah serangkaian gejala khas Pyometra.", recommendations: ["Terapi utama dengan hormon PGF2α untuk meluruhkan CL dan mengosongkan rahim.", "Dapat dikombinasikan dengan antibiotik intra-uterin atau sistemik.", "Jangan kawinkan pada birahi pertama pasca pengobatan."] };
+            }
+            else if (s.anamnesa_kawin === '>=3' && s.gejala_siklus === 'normal' && s.gejala_leleran === 'mukopurulen') {
+                result = { title: "Dugaan Kuat: Endometritis Kronis / Subklinis", description: "Kasus kawin berulang dengan siklus normal, seringkali disertai leleran keruh yang menandakan adanya infeksi ringan di rahim.", recommendations: ["Lavage/flushing uterus dengan antibiotik (misal: Oxytetracycline) atau Lugol's Iodine 0.5%.", "Pastikan waktu IB dan kualitas semen sudah optimal.", "Berikan GnRH saat IB untuk mendukung fungsi CL."] };
+            }
+            else if (s.anamnesa_birahi === 'tidak' && s.anamnesa_bcs === 'kurus' && s.palpasi_ovarium === 'licin') {
+                result = { title: "Dugaan Kuat: Anestrus Nutrisional", description: "Sapi tidak birahi, kondisi tubuh kurus, dan ovarium tidak aktif. Ini adalah kasus anestrus murni karena defisiensi energi.", recommendations: ["Perbaikan pakan adalah kunci utama. Tingkatkan energi dan protein.", "Berikan suplementasi mineral dan vitamin ADE.", "Evaluasi kembali setelah 1-2 bulan perbaikan pakan."] };
+            }
+            else if (s.palpasi_ovarium === 'kista_folikuler' && (s.gejala_siklus === 'tidak_teratur' || s.gejala_siklus === 'terus_menerus')) {
+                result = { title: "Diagnosa: Kista Folikuler Ovarium (COD)", description: "Struktur kistik berdinding tipis di ovarium yang menyebabkan perilaku birahi abnormal (tidak teratur/terus-menerus).", recommendations: ["Terapi hormonal menggunakan GnRH atau hCG untuk meluteinisasi kista.", "10-14 hari kemudian, suntik PGF2α untuk memulai siklus baru.", "Jangan pecahkan kista secara manual (berisiko pendarahan/adhesi)."] };
+            }
+            else if (s.palpasi_ovarium === 'kista_luteal' && s.anamnesa_birahi === 'tidak') {
+                 result = { title: "Diagnosa: Kista Luteal Ovarium", description: "Adanya struktur kistik berdinding tebal yang memproduksi progesteron, menyebabkan sapi anestrus (tidak birahi).", recommendations: ["Terapi dengan hormon PGF2α untuk melisikan struktur luteal tersebut.", "Sapi akan birahi dalam 3-5 hari pasca suntik.", "Periksa kembali pada siklus berikutnya."] };
+            }
+            else if (s.anamnesa_birahi === 'tidak' && s.anamnesa_bcs === 'ideal' && (s.palpasi_ovarium === 'cl_normal' || s.palpasi_ovarium === 'folikel_dominan')) {
+                result = { title: "Dugaan Kuat: Birahi Tenang (Silent Heat)", description: "Sapi bersiklus normal (terbukti dari temuan palpasi ovarium aktif) namun tidak menunjukkan gejala birahi secara eksternal. Seringkali karena masalah pengamatan atau stres.", recommendations: ["Tingkatkan intensitas dan kualitas pengamatan birahi (pagi & sore).", "Gunakan alat bantu deteksi birahi (chin-ball marker, teaser).", "Pertimbangkan program sinkronisasi birahi (misal: Ovsynch) untuk IB terjadwal."] };
+            }
+             else if (s.anamnesa_paritas === 'dara' && s.anamnesa_bcs === 'kurus' && s.palpasi_ovarium === 'licin') {
+                result = { title: "Dugaan Kuat: Pubertas Tertunda (Delayed Puberty)", description: "Sapi dara belum pernah birahi, kondisi kurus, dan ovarium belum aktif. Pertumbuhan terhambat karena kekurangan nutrisi.", recommendations: ["Fokus pada perbaikan nutrisi untuk mencapai bobot badan pubertas (sekitar 60-65% bobot dewasa).", "Pastikan kecukupan energi, protein, dan mineral.", "Program flushing pakan dapat merangsang aktivitas ovarium."] };
+            }
+
+            displayDiagnosis(result);
+        }
+
+        function displayDiagnosis(result) {
+            document.getElementById('diagnosis-title').innerText = result.title;
+            document.getElementById('diagnosis-description').innerText = result.description;
+            
+            const recommendationList = document.getElementById('diagnosis-recommendation');
+            recommendationList.innerHTML = '';
+            result.recommendations.forEach(item => {
+                const li = document.createElement('li');
+                li.innerText = item;
+                recommendationList.appendChild(li);
+            });
+            nextStep(4);
+        }
+
+        function printDiagnosis() {
+            window.print();
+        }
+
+        function resetApp() {
+            Object.keys(selections).forEach(key => delete selections[key]);
+            document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+            document.querySelectorAll('select').forEach(select => select.selectedIndex = 0);
+            
+            const kawinSection = document.getElementById('kawin-section');
+            kawinSection.style.opacity = '1';
+            kawinSection.querySelectorAll('input').forEach(input => input.disabled = false);
+            
+            prevStep(1);
+        }
+    </script>
+</body>
+</html>
